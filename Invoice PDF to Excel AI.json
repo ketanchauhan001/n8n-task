@@ -1,0 +1,140 @@
+{
+  "name": "Invoice PDF to Excel AI",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Invoice Upload",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Invoice",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b29f4b8a-2389-4695-b91c-2c7f54bcc263",
+      "name": "On form submission",
+      "webhookId": "0c6163b7-6b6b-4d08-aeab-e27559c07b81"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "\"C:/Users/ketan/Downloads/",
+        "options": {
+          "fileName": "invoices"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        0
+      ],
+      "id": "50f89781-6561-4cf2-a937-0f3d0458f911",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Invoice",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "7da27df3-31e6-4187-b1b5-53c15b721a51",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer sk-4972b5b7f4094b77b49f2606605a3595"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"deepseek-chat\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a helpful AI that extracts data from invoices.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Extract the following fields from the invoice text: invoiceNumber, date, customerName, totalAmount. Return only valid JSON format.\\n\\nText to analyze:\\n{{$node[\\\"Extract from File\\\"].json[\\\"text\\\"]}}\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "b78e9cec-05d8-409e-a371-4b04d5515044",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3a241763-8454-4a1d-8ac9-0e9f3e6a69c2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "75ea9fc25167b0e9800b3d4539fbfbb5911adfdac66ef1dbc983ffee2e066fa8"
+  },
+  "id": "ZpdyhFPubM6j3BbS",
+  "tags": []
+}

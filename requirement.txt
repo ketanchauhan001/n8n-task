@@ -1,0 +1,109 @@
+********************************************Invoice PDF to Excel normal:***************************************
+
+This workflow is built using n8n, an open-source workflow automation tool.
+It does not have standard Python dependencies for a 'requirements.txt' file.
+
+I have not use any AI or LLM model here, so it is not able to find every details from invoice pdf.
+
+# Required n8n Nodes:
+1. n8n-nodes-base.formTrigger (Web UI Trigger)
+2. n8n-nodes-base.extractFromFile (Uses PDF Text Extraction)
+3. n8n-nodes-base.code (Custom JavaScript Logic)
+4. n8n-nodes-base.convertToFile (Converts JSON to XLSX)
+
+Workflow Explanation
+This n8n workflow automates the process of extracting key data from an uploaded PDF invoice and converting that data into an Excel (XLSX) file.
+
+Node Breakdown:
+On form submission (n8n-nodes-base.formTrigger):
+
+This is the starting point of the workflow.
+
+It waits for a user to submit a form containing a single file upload field named "Invoice" (which is expected to be a PDF).
+
+Extract from File (n8n-nodes-base.extractFromFile):
+
+Takes the uploaded PDF file (referenced by the binary property Invoice) and extracts its textual content using the pdf operation.
+
+The extracted text is then passed to the next node.
+
+Code in JavaScript (n8n-nodes-base.code):
+
+This node runs custom JavaScript to parse the extracted PDF text using Regular Expressions (regex).
+
+It looks for and extracts four key fields:
+
+invoiceNumber: Matches patterns like "Invoice No." or "Invoice Number:".
+
+date: Matches patterns like "Date:".
+
+customerName: Matches patterns like "Customer:".
+
+totalAmount: Matches patterns like "Total:".
+
+The extracted key-value pairs (invoiceNumber, date, customerName, totalAmount) are structured into a JSON object, ready for conversion into a spreadsheet row.
+
+Convert to File (n8n-nodes-base.convertToFile):
+
+Takes the structured JSON data from the previous node.
+
+Uses the xlsx operation to convert the JSON data into an Excel spreadsheet.
+
+The resulting file is named invoices.xlsx.
+
+
+
+
+
+
+
+********************************************Invoice PDF to Excel AI:***************************************
+
+This workflow is built using n8n, an open-source workflow automation tool.
+It does not have standard Python dependencies for a 'requirements.txt' file.
+
+Here is something problem in HTTP Request node, in this node api is not working properly
+
+# Required n8n Nodes:
+1. n8n-nodes-base.formTrigger (Web UI Trigger)
+2. n8n-nodes-base.extractFromFile (PDF Text Extraction)
+3. n8n-nodes-base.httpRequest (External API Call)
+4. n8n-nodes-base.convertToFile (Converts JSON to XLSX)
+
+External Service Dependency (AI Parsing):
+API Provider: DeepSeek AI
+API Endpoint: https://api.deepseek.com/v1/chat/completions
+Model Used: deepseek-chat
+Required Credential: Authorization Bearer Token (API Key)
+
+Workflow Explanation
+This n8n workflow automates the extraction of key data from an uploaded PDF invoice and converts that data into an Excel (XLSX) file using an Artificial Intelligence (AI) service for the parsing step.
+
+Node Breakdown:
+On form submission (n8n-nodes-base.formTrigger):
+
+This is the starting point of the workflow, waiting for a user to upload a PDF invoice file.
+
+Extract from File (n8n-nodes-base.extractFromFile):
+
+Extracts the raw textual content from the uploaded PDF file.
+
+This text is passed to the next node for AI processing.
+
+HTTP Request (n8n-nodes-base.httpRequest):
+
+This node sends the extracted invoice text to the DeepSeek AI API (https://api.deepseek.com/v1/chat/completions).
+
+Key Components:
+
+Authentication: Uses a Bearer token (sk-4972b5b7f4094b77b49f2606605a3595) in the Authorization header.
+
+Instruction: The request instructs the AI (deepseek-chat model) to act as a data extractor and return a valid JSON object containing the invoiceNumber, date, customerName, and totalAmount from the provided text.
+
+The node receives the structured JSON data from the AI.
+
+Convert to File (n8n-nodes-base.convertToFile):
+
+Takes the structured JSON data returned by the AI.
+
+Uses the xlsx operation to convert the JSON object (representing a row of data) into an Excel spreadsheet named invoices.xlsx.

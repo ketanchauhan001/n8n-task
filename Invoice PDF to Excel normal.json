@@ -1,0 +1,122 @@
+{
+  "name": "Invoice PDF to Excel normal",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Invoice Upload",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Invoice",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "09e46593-3556-4f4d-8229-b5bea79b6d0d",
+      "name": "On form submission",
+      "webhookId": "b6871710-0c79-4202-bd37-7bafa21f95c4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = items[0].json.text;\n\n// Adjust regex to match actual PDF text\nconst invoiceNumber = text.match(/Invoice\\s*(No|Number)\\.?:?\\s*(\\S+)/i)?.[2] || '';\nconst date = text.match(/Date\\s*:?\\s*(\\S+)/i)?.[1] || '';\nconst customerName = text.match(/Customer\\s*:?\\s*(.+)/i)?.[1] || '';\nconst totalAmount = text.match(/Total\\s*:?\\s*(\\S+)/i)?.[1] || '';\n\n// Return as array of JSON ready for XLSX\nreturn [{\n  json: { invoiceNumber, date, customerName, totalAmount }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "223ddbbf-5fa8-4914-a06f-384c9d8acbe1",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "\"C:/Users/ketan/Downloads/",
+        "options": {
+          "fileName": "invoices"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "f3563360-819d-4433-a1ed-6165b39c180e",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Invoice",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "50886dc2-a047-42ba-b024-36c106782425",
+      "name": "Extract from File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2a56074b-fecc-43f2-8504-6567abc9a017",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "75ea9fc25167b0e9800b3d4539fbfbb5911adfdac66ef1dbc983ffee2e066fa8"
+  },
+  "id": "U7A7GYofD4GDB6jz",
+  "tags": []
+}
